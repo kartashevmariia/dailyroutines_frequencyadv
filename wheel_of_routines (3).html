@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel of Daily Routines — Adverbs of Frequency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+
+  body[data-theme="light"]{
+    --bg:#F2F9FA; --panel:#FFFFFF; --hover:#EDF6F7; --ink:#14323A; --ink-soft:#637E85;
+    --accent:#5FD3DF; --accent-strong:#11808D; --accent-soft:#DCF3F7; --on-accent:#0C2A31;
+    --border:rgba(20,50,58,.13); --shadow:0 16px 38px rgba(20,50,58,.10);
+    --glow:rgba(95,211,223,.24); --dot-ring:rgba(18,40,46,.28);
+  }
+  body[data-theme="dark"]{
+    --bg:#0F1114; --panel:#181B1F; --hover:#23272C; --ink:#ECF4F6; --ink-soft:#93A5AC;
+    --accent:#5FE0EA; --accent-strong:#7DEAF2; --accent-soft:#1C3B41; --on-accent:#0A1A1D;
+    --border:rgba(236,244,246,.13); --shadow:0 18px 40px rgba(0,0,0,.45);
+    --glow:rgba(95,224,234,.15); --dot-ring:rgba(236,244,246,.40);
+  }
+  body[data-theme="rose"]{
+    --bg:#FAF4F3; --panel:#FFFFFF; --hover:#F6EBEC; --ink:#3A2A2E; --ink-soft:#8A7075;
+    --accent:#C08B95; --accent-strong:#9E5F6C; --accent-soft:#F2E2E4; --on-accent:#2E2023;
+    --border:rgba(58,42,46,.13); --shadow:0 16px 38px rgba(58,42,46,.10);
+    --glow:rgba(192,139,149,.22); --dot-ring:rgba(58,42,46,.28);
+  }
+  body[data-theme="lilac"]{
+    --bg:#F7F5FC; --panel:#FFFFFF; --hover:#EFEBF8; --ink:#2D2839; --ink-soft:#7B7291;
+    --accent:#9C8DC7; --accent-strong:#6F5DA8; --accent-soft:#E9E3F6; --on-accent:#241F30;
+    --border:rgba(45,40,57,.13); --shadow:0 16px 38px rgba(45,40,57,.10);
+    --glow:rgba(156,141,199,.22); --dot-ring:rgba(45,40,57,.28);
+  }
+
+  body{
+    background:
+      radial-gradient(1200px 780px at 12% -12%, var(--glow), transparent 62%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(12px,2vw,30px);
+    transition:background-color .35s ease, color .3s ease;
+  }
+  .wrap{max-width:1440px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+       margin-bottom:clamp(10px,1.4vw,18px);flex-wrap:wrap}
+  h1{margin:0;font-size:clamp(18px,2vw,26px);font-weight:800;letter-spacing:-.022em}
+  .sub{margin-top:5px;font-size:clamp(11px,1vw,13.5px);font-weight:500;color:var(--ink-soft)}
+  .kbd{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* ---------- theme bar (row above the wheel) ---------- */
+  .themes-bar{display:flex;align-items:center;gap:clamp(8px,1.6vw,26px);flex-wrap:wrap;
+              background:var(--panel);border:1px solid var(--border);border-radius:20px;
+              padding:clamp(9px,1.1vw,14px) clamp(12px,1.4vw,20px);
+              box-shadow:var(--shadow);margin-bottom:clamp(12px,1.6vw,22px)}
+  .themes-label{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+                color:var(--ink-soft);white-space:nowrap}
+  .themes{display:flex;gap:6px;flex-wrap:wrap}
+  .theme{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;
+         border:1px solid transparent;background:transparent;cursor:pointer;font-family:inherit;
+         font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;
+         transition:background .2s, border-color .2s, color .2s}
+  .theme:hover{background:var(--hover)}
+  .theme[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .dot{width:20px;height:20px;border-radius:50%;flex:none;overflow:hidden;
+       border:1.5px solid var(--dot-ring);
+       background:linear-gradient(135deg, var(--b) 0 49.9%, var(--a) 50.1% 100%)}
+  .check{display:none;font-weight:800;font-size:14px;line-height:1;color:var(--accent-strong)}
+  .theme[aria-pressed="true"] .check{display:inline}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(310px,.76fr);
+          gap:clamp(12px,1.7vw,24px);align-items:start}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} }
+
+  .stage{background:var(--panel);border:1px solid var(--border);border-radius:28px;
+         padding:clamp(12px,1.3vw,20px) clamp(8px,1vw,14px);
+         box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;
+         transition:background .35s}
+
+  .start{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:clamp(150px,16vw,210px);
+    padding:clamp(12px,1.15vw,16px) clamp(26px,3vw,48px);
+    border:0;border-radius:999px;cursor:pointer;font-family:inherit;
+    font-size:clamp(13px,1.25vw,16px);font-weight:800;line-height:1;
+    letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+    background:var(--accent);color:var(--on-accent);
+    box-shadow:0 10px 24px rgba(0,0,0,.14);
+    transition:transform .16s ease, box-shadow .22s ease, opacity .2s, background .3s;
+  }
+  .start:hover:not(:disabled){transform:translateY(-1px) scale(1.02);box-shadow:0 14px 28px rgba(0,0,0,.2)}
+  .start:active:not(:disabled){transform:translateY(0) scale(.985)}
+  .start:disabled{opacity:.55;cursor:default;box-shadow:none}
+
+  .wheel-wrap{position:relative;width:100%;max-width:880px;aspect-ratio:1/1;margin-top:6px}
+  canvas{display:block;width:100%;height:100%;cursor:pointer}
+
+  .panel{display:flex;flex-direction:column;gap:clamp(9px,1.2vw,15px)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:22px;
+        padding:clamp(13px,1.5vw,19px);box-shadow:var(--shadow);transition:background .35s}
+  .card h2{margin:0 0 10px;font-size:10.5px;font-weight:800;letter-spacing:.13em;
+           text-transform:uppercase;color:var(--ink-soft)}
+
+  .chip{display:inline-block;font-size:clamp(14px,1.45vw,19px);font-weight:500;padding:8px 16px;
+        border-radius:999px;background:var(--accent-soft);border:1px solid var(--border);
+        line-height:1.25;transition:background .25s, opacity .25s}
+  .chip.is-empty{opacity:.45;font-weight:600}
+  .q{margin:13px 0 0;font-size:clamp(13px,1.4vw,17px);font-weight:600;line-height:1.4}
+  .q b{font-weight:800;color:var(--accent-strong)}
+  .answer{margin:11px 0 0;padding:11px 14px;border-radius:14px;background:var(--hover);
+          font-size:clamp(13px,1.38vw,17px);font-weight:700;line-height:1.4}
+
+  .adverbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+  .adv{font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:999px;
+       border:1px solid var(--border);background:transparent;color:var(--ink-soft);cursor:pointer;
+       transition:background .18s,color .18s,border-color .18s}
+  .adv:hover{background:var(--hover);color:var(--ink)}
+  .adv[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .hint{margin:11px 0 0;font-size:11.5px;font-weight:500;line-height:1.45;color:var(--ink-soft)}
+
+  .history{display:flex;flex-direction:column;gap:7px;max-height:200px;overflow:auto}
+  .history .empty{margin:0;font-size:12.5px;font-weight:500;color:var(--ink-soft)}
+  .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:8px 11px;
+        border-radius:12px;background:var(--hover);font-size:12.5px;line-height:1.35}
+  .hadv{font-weight:800;color:var(--accent-strong)}
+  .hact{font-weight:500}
+
+  .btn{font-family:inherit;font-weight:700;font-size:12.5px;border-radius:12px;cursor:pointer;
+       padding:9px 14px;border:1px solid var(--border);background:transparent;color:var(--ink);
+       transition:background .2s, color .2s, border-color .2s}
+  .btn:hover{background:var(--hover)}
+  .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+  @media print{ body{background:#fff} .card,.stage,.themes-bar{box-shadow:none} }
+</style>
+</head>
+<body data-theme="rose">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Wheel of Daily Routines</h1>
+      <div class="sub">Adverbs of frequency · speaking game</div>
+    </div>
+    <div class="kbd">Пробел — крутить</div>
+  </div>
+
+  <div class="themes-bar">
+    <span class="themes-label">Тема оформления</span>
+    <div class="themes" id="themes">
+      <button class="theme" type="button" data-theme="light" aria-pressed="false">
+        <span class="dot" style="--a:#7FE3EC;--b:#FFFFFF"></span><span>Светлая</span><span class="check">✓</span>
+      </button>
+      <button class="theme" type="button" data-theme="dark" aria-pressed="false">
+        <span class="dot" style="--a:#6FE3EC;--b:#17191C"></span><span>Тёмная</span><span class="check">✓</span>
+      </button>
+      <button class="theme" type="button" data-theme="rose" aria-pressed="true">
+        <span class="dot" style="--a:#C08B95;--b:#FFFFFF"></span><span>Пыльная роза</span><span class="check">✓</span>
+      </button>
+      <button class="theme" type="button" data-theme="lilac" aria-pressed="false">
+        <span class="dot" style="--a:#9C8DC7;--b:#FFFFFF"></span><span>Пыльная сирень</span><span class="check">✓</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stage">
+      <button class="start" id="spinBtn" type="button">Start</button>
+      <div class="wheel-wrap">
+        <canvas id="wheel"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="card">
+        <h2>Выпало</h2>
+        <span class="chip is-empty" id="chipAct">активность</span>
+        <p class="q" id="question">Нажмите START — колесо выберет активность.</p>
+        <p class="answer" id="answer" hidden></p>
+        <div class="adverbs" id="adverbs"></div>
+        <p class="hint">Наречие выбирает студент — или нажмите на любое выше, чтобы увидеть готовое предложение.</p>
+      </div>
+
+      <div class="card">
+        <h2>Последние раунды</h2>
+        <div class="history" id="history"><p class="empty">Пока пусто</p></div>
+        <div class="row"><button class="btn" id="resetBtn" type="button">Сброс</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TAU = Math.PI * 2;
+
+const THEMES = {
+  light:{segEven:'#DCF3F7', segOdd:'#FFFFFF', line:'rgba(20,50,58,.24)',  text:'#14323A', textAlt:'#637E85', accent:'#5FD3DF', onAccent:'#0C2A31', pointer:'#14323A', disc:'#FFFFFF'},
+  dark :{segEven:'#252A30', segOdd:'#15181C', line:'rgba(236,244,246,.20)', text:'#ECF4F6', textAlt:'#93A5AC', accent:'#5FE0EA', onAccent:'#0A1A1D', pointer:'#5FE0EA', disc:'#101317'},
+  rose :{segEven:'#F2E2E4', segOdd:'#FFFFFF', line:'rgba(58,42,46,.26)',  text:'#3A2A2E', textAlt:'#8A7075', accent:'#C08B95', onAccent:'#2E2023', pointer:'#3A2A2E', disc:'#FFFFFF'},
+  lilac:{segEven:'#E9E3F6', segOdd:'#FFFFFF', line:'rgba(45,40,57,.26)',  text:'#2D2839', textAlt:'#7B7291', accent:'#9C8DC7', onAccent:'#241F30', pointer:'#2D2839', disc:'#FFFFFF'}
+};
+
+const ACTIVITIES = [
+  {text:'get takeaway pizza',          lines:['get','takeaway','pizza']},
+  {text:'buy new clothes',             lines:['buy new','clothes']},
+  {text:'be in a hurry',               lines:['be in','a hurry']},
+  {text:'watch TV at lunchtime',       lines:['watch TV','at','lunchtime']},
+  {text:'be tired in the morning',     lines:['be tired','in the','morning']},
+  {text:'have a bath',                 lines:['have','a bath']},
+  {text:'be stressed',                 lines:['be','stressed']},
+  {text:'do exercise',                 lines:['do','exercise']},
+  {text:'have dinner in a restaurant', lines:['have','dinner in','restaurant']},
+  {text:'eat fruit',                   lines:['eat fruit']},
+  {text:'have breakfast in bed',       lines:['have','breakfast','in bed']},
+  {text:'cook for my friends',         lines:['cook','for my','friends']},
+  {text:'be hungry between meals',     lines:['be','hungry','between','meals']},
+  {text:'watch films in English',      lines:['watch','films in','English']},
+  {text:'sleep ten hours at night',    lines:['sleep','ten hours','at night']},
+  {text:'walk to class',               lines:['walk to','class']},
+  {text:'get up early on Sundays',     lines:['get up','early on','Sundays']},
+  {text:'have eggs for breakfast',     lines:['have','eggs for','breakfast']}
+];
+
+const ADVERBS = [
+  {text:'never',                     type:'adv',  lines:['never']},
+  {text:'hardly ever',               type:'adv',  lines:['hardly ever']},
+  {text:'usually',                   type:'adv',  lines:['usually']},
+  {text:'often',                     type:'adv',  lines:['often']},
+  {text:'always',                    type:'adv',  lines:['always']},
+  {text:'sometimes',                 type:'adv',  lines:['sometimes']},
+  {text:'once a week',               type:'time', lines:['once a week']},
+  {text:'two or three times a week', type:'time', lines:['two or three','times a week']},
+  {text:'every day',                 type:'time', lines:['every day']},
+  {text:'every week',                type:'time', lines:['every week']}
+];
+
+const cv      = document.getElementById('wheel');
+const ctx     = cv.getContext('2d');
+const spinBtn = document.getElementById('spinBtn');
+const chipAct = document.getElementById('chipAct');
+const question= document.getElementById('question');
+const answerEl= document.getElementById('answer');
+const advBox  = document.getElementById('adverbs');
+const historyEl = document.getElementById('history');
+const themesEl  = document.getElementById('themes');
+const resetBtn  = document.getElementById('resetBtn');
+
+const state = { theme:'rose', rot:0, idx:null, pickedAdv:null, history:[], spinning:false };
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const fontFor = (w, s) => `${w} ${s}px Montserrat, system-ui, sans-serif`;
+
+/* ---------- geometry ---------- */
+function geom(size){
+  return {
+    cx: size / 2,
+    cy: size / 2,
+    R:   size * 0.435,
+    rIn: size * 0.300
+  };
+}
+
+/* one uniform font size for every activity cell */
+/* radius of the text block: slightly outside the middle of the ring,
+   where the arc gives more room for long words */
+function labelRadius(g){ const thick = g.R - g.rIn; return g.rIn + thick * 0.55; }
+
+function activityFontSize(g){
+  const seg      = TAU / ACTIVITIES.length;
+  const maxArc   = seg * labelRadius(g) * 0.88;
+  const thick    = g.R - g.rIn;
+  const maxLines = ACTIVITIES.reduce((m, a) => Math.max(m, a.lines.length), 1);
+
+  ctx.font = fontFor('500', 100);
+  let widest = 0;
+  for (const a of ACTIVITIES)
+    for (const l of a.lines)
+      widest = Math.max(widest, ctx.measureText(l).width);
+
+  const byWidth  = widest > 0 ? 100 * maxArc / widest : 999;
+  const byHeight = thick * 0.85 / (maxLines * 1.22);
+  return Math.min(byWidth, byHeight) * 0.9;
+}
+
+/* ---------- drawing ---------- */
+function wedge(cx, cy, r1, r2, a0, a1, fill, stroke, lw){
+  ctx.beginPath();
+  ctx.arc(cx, cy, r1, a0, a1);
+  ctx.arc(cx, cy, r2, a1, a0, true);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function segmentLabel(lines, cx, cy, rMid, angle, fontSize, color){
+  let rot = angle + Math.PI / 2;
+  rot = ((rot + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  const flipped = Math.abs(rot) > Math.PI / 2;
+  if (flipped) rot += Math.PI;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = fontFor('500', fontSize);
+
+  const lh = fontSize * 1.18;
+  const start = -(lines.length - 1) * lh / 2;
+  for (let i = 0; i < lines.length; i++){
+    const y = flipped ? (rMid - start - i * lh) : (-rMid + start + i * lh);
+    ctx.fillText(lines[i], 0, y);
+  }
+  ctx.restore();
+}
+
+function drawCenter(size, g, T){
+  const { cx, cy, rIn } = g;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, rIn, 0, TAU);
+  ctx.fillStyle = T.disc;
+  ctx.fill();
+  ctx.strokeStyle = T.line;
+  ctx.lineWidth = Math.max(1, size * 0.0022);
+  ctx.stroke();
+
+  /* ---- centre list ----
+     Lines are laid out by their real ink boxes, with one constant
+     whitespace gap between neighbours: the visual distance between
+     every pair of rows is identical. */
+  const lines = [];
+  ADVERBS.forEach(a => a.lines.forEach(t => lines.push(t)));
+  const n = lines.length;
+  const GAP_K = 0.62;               /* whitespace gap, in font-size units */
+
+  const measureAll = f => {
+    ctx.font = fontFor('800', f);
+    return lines.map(t => {
+      const m = ctx.measureText(t);
+      return {
+        t,
+        asc:  m.actualBoundingBoxAscent  || f * 0.72,
+        desc: m.actualBoundingBoxDescent || f * 0.02,
+        w:    m.width
+      };
+    });
+  };
+  const spanOf = (ms, f) =>
+    ms.reduce((sum, m) => sum + m.asc + m.desc, 0) + GAP_K * f * (ms.length - 1);
+
+  let fs = size * 0.0205;
+  let ms = measureAll(fs);
+
+  let guard = 0;
+  while (spanOf(ms, fs) > rIn * 1.64 && fs > 7 && guard++ < 300){
+    fs -= 0.3;
+    ms = measureAll(fs);
+  }
+
+  /* keep every row inside its chord */
+  for (let pass = 0; pass < 3; pass++){
+    let cursor = -spanOf(ms, fs) / 2;
+    let shrunk = false;
+    for (let i = 0; i < n; i++){
+      const m = ms[i];
+      const rowCentre = cursor + m.asc + m.desc / 2;
+      const chord = 2 * Math.sqrt(Math.max(0, rIn * rIn - rowCentre * rowCentre)) * 0.80;
+      if (m.w > chord){
+        fs *= chord / m.w * 0.99;
+        ms = measureAll(fs);
+        shrunk = true;
+        break;
+      }
+      cursor += m.asc + m.desc + GAP_K * fs;
+    }
+    if (!shrunk) break;
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = T.text;
+  ctx.font = fontFor('800', fs);
+
+  let cursor = cy - spanOf(ms, fs) / 2;
+  for (const m of ms){
+    ctx.fillText(m.t, cx, cursor + m.asc);
+    cursor += m.asc + m.desc + GAP_K * fs;
+  }
+}
+
+function render(){
+  const dpr  = Math.min(window.devicePixelRatio || 1, 2.5);
+  const size = Math.max(260, Math.round(cv.clientWidth || 600));
+  const px   = Math.round(size * dpr);
+  if (cv.width !== px || cv.height !== px){ cv.width = px; cv.height = px; }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+
+  const T = THEMES[state.theme] || THEMES.rose;
+  const g = geom(size);
+  const { cx, cy, R, rIn } = g;
+  const hair = Math.max(1, size * 0.0022);
+
+  const nO = ACTIVITIES.length, segO = TAU / nO;
+  for (let i = 0; i < nO; i++){
+    const a0  = -Math.PI / 2 + state.rot + i * segO;
+    const sel = state.idx === i;
+    const fill = sel ? T.accent : (i % 2 === 0 ? T.segEven : T.segOdd);
+    wedge(cx, cy, R, rIn, a0, a0 + segO, fill, T.line, hair);
+  }
+
+  const fs = activityFontSize(g);
+  const rMid = labelRadius(g);
+  for (let i = 0; i < nO; i++){
+    const ac = -Math.PI / 2 + state.rot + (i + 0.5) * segO;
+    segmentLabel(ACTIVITIES[i].lines, cx, cy, rMid, ac, fs,
+                 state.idx === i ? T.onAccent : T.text);
+  }
+
+  drawCenter(size, g, T);
+
+  /* outer rim */
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, TAU);
+  ctx.strokeStyle = T.line;
+  ctx.lineWidth = Math.max(1.2, size * 0.0032);
+  ctx.stroke();
+
+  /* pointer above the rim */
+  const apexY = cy - R + size * 0.014;
+  const baseY = cy - R - size * 0.042;
+  const hw    = size * 0.024;
+  ctx.beginPath();
+  ctx.moveTo(cx, apexY);
+  ctx.lineTo(cx - hw, baseY);
+  ctx.lineTo(cx + hw, baseY);
+  ctx.closePath();
+  ctx.fillStyle = T.pointer;
+  ctx.fill();
+}
+
+/* ---------- spin ---------- */
+function idxFromRot(rot, seg, count){
+  const i = Math.round(-rot / seg - 0.5) % count;
+  return (i + count) % count;
+}
+
+function spin(){
+  if (state.spinning) return;
+  state.spinning = true;
+  spinBtn.disabled = true;
+  state.idx = null;
+
+  const from = state.rot;
+  const to   = from + (5 + Math.random() * 2.5) * TAU + Math.random() * TAU * 0.35;
+  const dur  = 3400;
+  const t0   = performance.now();
+
+  function frame(now){
+    const p = Math.min(1, (now - t0) / dur);
+    state.rot = from + (to - from) * easeOut(p);
+    render();
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      state.spinning = false;
+      spinBtn.disabled = false;
+      state.idx = idxFromRot(state.rot, TAU / ACTIVITIES.length, ACTIVITIES.length);
+      state.pickedAdv = null;
+      render();
+      paintResult();
+      pushHistory();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- panel ---------- */
+function exampleSentence(adv, act){
+  const isBe = act.text.indexOf('be ') === 0;
+  const rest = isBe ? act.text.slice(3) : act.text;
+  if (adv.type === 'adv')
+    return isBe ? `I am ${adv.text} ${rest}.` : `I ${adv.text} ${rest}.`;
+  return isBe ? `I am ${rest} ${adv.text}.` : `I ${rest} ${adv.text}.`;
+}
+
+function paintResult(){
+  const act = state.idx != null ? ACTIVITIES[state.idx] : null;
+
+  chipAct.textContent = act ? act.text : 'активность';
+  chipAct.classList.toggle('is-empty', !act);
+
+  if (act){
+    const isBe = act.text.indexOf('be ') === 0;
+    const rest = isBe ? act.text.slice(3) : act.text;
+    question.innerHTML = isBe
+      ? `How often <b>are you</b> <b>${rest}</b>?`
+      : `How often <b>do you</b> <b>${act.text}</b>?`;
+  } else {
+    question.textContent = 'Нажмите START — колесо выберет активность.';
+  }
+
+  advBox.innerHTML = '';
+  ADVERBS.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'adv';
+    b.textContent = a.text;
+    b.setAttribute('aria-pressed', String(state.pickedAdv === i));
+    b.addEventListener('click', () => {
+      state.pickedAdv = state.pickedAdv === i ? null : i;
+      paintResult();
+    });
+    advBox.appendChild(b);
+  });
+
+  if (act && state.pickedAdv != null){
+    answerEl.hidden = false;
+    answerEl.textContent = exampleSentence(ADVERBS[state.pickedAdv], act);
+  } else {
+    answerEl.hidden = true;
+  }
+}
+
+function pushHistory(){
+  const act = state.idx != null ? ACTIVITIES[state.idx] : null;
+  if (!act) return;
+  state.history.unshift({ act: act.text });
+  state.history = state.history.slice(0, 10);
+  historyEl.innerHTML = state.history
+    .map(h => `<div class="hrow"><span class="hact">${h.act}</span></div>`).join('');
+}
+
+/* ---------- events ---------- */
+spinBtn.addEventListener('click', spin);
+cv.addEventListener('click', spin);
+
+resetBtn.addEventListener('click', () => {
+  if (state.spinning) return;
+  state.idx = null;
+  state.pickedAdv = null;
+  state.history = [];
+  historyEl.innerHTML = '<p class="empty">Пока пусто</p>';
+  render();
+  paintResult();
+});
+
+themesEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-theme]');
+  if (b) applyTheme(b.dataset.theme);
+});
+
+function applyTheme(name){
+  state.theme = name;
+  document.body.dataset.theme = name;
+  [...themesEl.querySelectorAll('button')].forEach(x =>
+    x.setAttribute('aria-pressed', String(x.dataset.theme === name)));
+  try { localStorage.setItem('wheelTheme', name); } catch(err){}
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)){
+    e.preventDefault();
+    spin();
+  }
+});
+
+window.addEventListener('resize', render);
+
+/* ---------- boot ---------- */
+try {
+  const saved = localStorage.getItem('wheelTheme');
+  if (saved && THEMES[saved]) applyTheme(saved);
+} catch(err){}
+
+if (document.fonts && document.fonts.load){
+  Promise.all([
+    document.fonts.load('500 20px Montserrat'),
+    document.fonts.load('800 20px Montserrat')
+  ]).then(render).catch(() => render());
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+render();
+paintResult();
+</script>
+</body>
+</html>
